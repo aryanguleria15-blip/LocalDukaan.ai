@@ -1,0 +1,2 @@
+const AITypingIndicator = () => <div className="flex w-fit gap-1 rounded-2xl border border-border bg-card px-4 py-3 shadow-soft" aria-label="LocalDukaan AI is typing"><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet" /><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet [animation-delay:150ms]" /><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet [animation-delay:300ms]" /></div>;
+export default AITypingIndicator;

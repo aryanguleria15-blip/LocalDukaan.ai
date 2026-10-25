@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { body, validationResult } from "express-validator";
+import User from "../models/User.js";
+import { requireAuth } from "../middleware/auth.js";
+const router = Router();
+router.use(requireAuth);
+router.get("/me", async (req, res, next) => { try { const user = await User.findById(req.userId); if (!user) return res.status(404).json({ success: false, message: "User not found" }); res.json({ success: true, user: user.toSafeObject() }); } catch (error) { next(error); } });
+router.patch("/me", [body("name").optional().trim().isLength({ min: 2 }), body("phone").optional().trim().matches(/^\d{10}$/)], async (req, res, next) => { try { const errors = validationResult(req); if (!errors.isEmpty()) return res.status(422).json({ success: false, message: errors.array()[0].msg }); const user = await User.findByIdAndUpdate(req.userId, { $set: { ...(req.body.name && { name: req.body.name }), ...(req.body.phone && { phone: req.body.phone }) } }, { new: true }); res.json({ success: true, user: user.toSafeObject() }); } catch (error) { next(error); } });
+router.post("/me/addresses", [body("label").trim().notEmpty(), body("name").trim().notEmpty(), body("phone").trim().notEmpty(), body("line1").trim().notEmpty(), body("city").trim().notEmpty(), body("state").trim().notEmpty(), body("pincode").trim().notEmpty()], async (req, res, next) => { try { const errors = validationResult(req); if (!errors.isEmpty()) return res.status(422).json({ success: false, message: errors.array()[0].msg }); const user = await User.findById(req.userId); user.addresses.push(req.body); await user.save(); res.status(201).json({ success: true, address: user.addresses.at(-1) }); } catch (error) { next(error); } });
+router.delete("/me/addresses/:addressId", async (req, res, next) => { try { const user = await User.findById(req.userId); user.addresses.pull(req.params.addressId); await user.save(); res.json({ success: true }); } catch (error) { next(error); } });
+export default router;
